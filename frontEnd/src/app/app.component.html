@@ -1,0 +1,111 @@
+<div class="container">
+  <h1>Vehicle Lookup</h1>
+
+  <div class="error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Make Autocomplete -->
+  <div class="form-group autocomplete">
+    <label for="makeSearch">Make:</label>
+    <input
+      id="makeSearch"
+      type="text"
+      [(ngModel)]="makeSearchText"
+      (focus)="showMakeDropdown = true"
+      (input)="onMakeSearchInput()"
+      (blur)="onMakeBlur()"
+      placeholder="Type to search a make (e.g. Toyota, Ford)..."
+      autocomplete="off"
+    />
+
+    <ul class="autocomplete-list" *ngIf="showMakeDropdown && (makes.length > 0 || loadingMakes)">
+      <li class="autocomplete-status" *ngIf="loadingMakes">Searching...</li>
+      <li
+        *ngFor="let make of makes"
+        (mousedown)="selectMake(make)"
+        [class.selected]="make.makeId === selectedMakeId"
+      >
+        {{ make.makeName }}
+      </li>
+    </ul>
+  </div>
+
+  <!-- Select Vehicle Type -->
+  <div class="form-group">
+    <label for="vehicleType">Vehicle Type (Optional):</label>
+    <select id="vehicleType" [(ngModel)]="selectedVehicleType" [disabled]="loadingTypes || !selectedMakeId">
+      <option value="">All Types</option>
+      <option *ngFor="let type of vehicleTypes" [value]="type.vehicleTypeName">
+        {{ type.vehicleTypeName }}
+      </option>
+    </select>
+    <small *ngIf="loadingTypes">Loading vehicle types...</small>
+  </div>
+
+  <!-- Year & Submit -->
+  <div class="form-group">
+    <label for="year">Year:</label>
+    <div class="row">
+      <input
+        id="year"
+        type="number"
+        [(ngModel)]="year"
+        min="1900"
+        max="2030"
+      />
+      <button type="button" (click)="loadModels()" [disabled]="loadingModels || !selectedMakeId">
+        {{ loadingModels ? 'Loading...' : 'Get Models' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Single Results Table: shows Models when loaded, otherwise All Makes -->
+  <div class="results">
+    <div class="row" style="justify-content: space-between; align-items: center;">
+      <h2 *ngIf="models.length === 0">All Makes ({{ makes.length }})</h2>
+      <h2 *ngIf="models.length > 0">Models ({{ models.length }})</h2>
+      <button type="button" *ngIf="models.length > 0" (click)="models = []">
+        Back to Makes
+      </button>
+    </div>
+
+    <p *ngIf="loadingMakes || loadingModels">Loading...</p>
+
+    <table *ngIf="!loadingMakes && !loadingModels && (makes.length > 0 || models.length > 0)">
+      <thead>
+        <tr *ngIf="models.length === 0">
+          <th>Make ID</th>
+          <th>Make Name</th>
+          <th>Action</th>
+        </tr>
+        <tr *ngIf="models.length > 0">
+          <th>Model ID</th>
+          <th>Model Name</th>
+          <th>Vehicle Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="models.length === 0">
+          <tr *ngFor="let make of makes">
+            <td>{{ make.makeId }}</td>
+            <td>{{ make.makeName }}</td>
+            <td>
+              <button type="button" (click)="selectMake(make)">
+                Select
+              </button>
+            </td>
+          </tr>
+        </ng-container>
+
+        <ng-container *ngIf="models.length > 0">
+          <tr *ngFor="let model of models">
+            <td>{{ model.modelId }}</td>
+            <td>{{ model.modelName }}</td>
+            <td>{{ model.vehicleTypeName || '-' }}</td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+</div>
