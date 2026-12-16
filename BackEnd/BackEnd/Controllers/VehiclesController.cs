@@ -35,7 +35,7 @@ namespace BackEnd.Controllers
 
         [HttpGet("GetVehicleTypes")]
         public async Task<IActionResult> GetVehicleTypes(
-            int makeId,
+            [FromQuery] int makeId,
             CancellationToken cancellationToken)
         {
             var types = await _vehicleService.GetVehicleTypesForMakeAsync(makeId, cancellationToken);
